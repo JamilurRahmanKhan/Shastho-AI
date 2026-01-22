@@ -21,7 +21,7 @@ export default function AdminTopbar() {
   return (
     <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
       {/* Search */}
-      <div className="flex-1 max-w-xl">
+      {/* <div className="flex-1 max-w-xl">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
@@ -30,12 +30,29 @@ export default function AdminTopbar() {
             className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
+      </div> */}
+      <div className="flex-1 max-w-xl">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search users, doctors, hospitals..."
+            className="w-full pl-10 pr-4 py-2 text-sm
+                 bg-white text-gray-900 placeholder:text-gray-400
+                 border border-gray-200 rounded-lg
+                 shadow-sm
+                 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
       </div>
 
       {/* Right section */}
       <div className="flex items-center gap-4">
         {/* Notifications */}
-        <button className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors" type="button">
+        <button
+          className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          type="button"
+        >
           <Bell className="w-5 h-5 text-gray-700" />
           {unseen > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[11px] leading-[18px] rounded-full text-center">
@@ -55,7 +72,9 @@ export default function AdminTopbar() {
               {initials}
             </div>
             <div className="text-left hidden md:block">
-              <p className="text-sm font-medium text-gray-900 leading-tight">{title}</p>
+              <p className="text-sm font-medium text-gray-900 leading-tight">
+                {title}
+              </p>
               <p className="text-xs text-gray-500 leading-tight">{sub}</p>
             </div>
             <ChevronDown className="w-4 h-4 text-gray-500" />

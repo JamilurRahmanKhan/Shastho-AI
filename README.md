@@ -1,63 +1,95 @@
-# ShasthoAI Monorepo (client/server)
+# ShasthoAI — Multi-Role Telemedicine Platform (Patient • Doctor • Pharmacy • Admin)
+A full-stack telemedicine platform that brings together **appointments**, **real-time messaging + attachments**, **1:1 WebRTC video calls**, **medical records**, **medication tracking**, a **pharmacy fulfillment panel**, and an **AI Health Assistant** (via a pluggable provider layer).
 
-This repository contains:
-- `client/` – Vite + React frontend
-- `server/` – Node.js + Express API + MongoDB
+> **Disclaimer:** This project is for educational/demo purposes and does **not** provide medical advice. Always consult a licensed clinician for diagnosis and treatment.
 
-## Prerequisites
-- Node.js 18+
-- A MongoDB Atlas connection string
-- Firebase project (Auth) + Firebase Admin service account JSON
+---
 
-## Setup (Local)
+## Highlights (why this project is interesting)
 
-### 1) Backend env
-Create `server/.env` from `server/.env.example` and fill values.
+- **Multi-portal RBAC**: Separate experiences for **Patient / Doctor / Pharmacy / Admin** with role-guarded routes and server-side authorization.
+- **Realtime messaging**: Thread-based inbox, unread counts, notifications, and **file attachments** via Socket.IO.
+- **1:1 WebRTC video calling**: Signaling via Socket.IO with complete call lifecycle (ringing/accepted/rejected/ended + ICE candidate relay).
+- **Telemedicine workflows**: Appointment lifecycle (request → accept/reject → schedule → reschedule/cancel) and doctor availability/time-off management.
+- **Pharmacy ops**: Inventory + expiry tracking, prescription approval gates, fulfillment status transitions, rider assignment, and analytics dashboards.
+- **AI Health Assistant**: Multi-turn chat with optional context injection (records/reports) and guardrails (disclaimer + rate limiting + logging).
 
-Place your Firebase Admin service account JSON at:
-- `server/secrets/firebase-admin.json`
 
-Set:
-- `FIREBASE_SERVICE_ACCOUNT_PATH=./secrets/firebase-admin.json`
+---
 
-### 2) Install dependencies
-From repo root:
-```bash
-npm install
-npm --prefix client install
-npm --prefix server install
-```
+## ✨ What you can do with ShasthoAI
 
-### 3) Run dev
-```bash
-npm run dev
-```
-- Frontend: http://localhost:5173
-- API: http://localhost:5001 (default)
+### Patient portal
+- **Firebase Auth onboarding**
+- **AI Health Assistant** chat (multi-turn conversations, context injection from reports/records)
+- **Book & manage appointments** (request → accept/reject → scheduled, reschedule/cancel)
+- **Messaging inbox** (threads, unread counts, attachments)
+- **Video calling** with doctors (WebRTC + Socket.IO signaling)
+- **My Reports / Cases** (history view; “Ask AI about this case” context injection)
+- **Medication management** (add/edit/delete, mark taken)
+- **Medical records vault** (upload/download/delete documents)
+- **Medical store** experience (products, reviews, cart/checkout, addresses, order history, prescription upload flow)
 
-If port 5001 is busy, change `PORT` in `server/.env`.
+### Doctor portal
+- Dashboard with quick KPIs (today’s schedule, pending requests, unread messages)
+- Patient management (list + patient profile)
+- Appointment workflow (accept/reject, scheduling views, time-off + availability management)
+- Messaging inbox + attachments
+- Video calls from threads
+- Notifications center
 
-### MongoDB Atlas DNS/SRV troubleshooting
-If the server prints an error like `querySrv ENOTFOUND _mongodb._tcp.<...>.mongodb.net`:
+### Pharmacy portal
+- Inventory CRUD + filters (in-stock/low/out/expiring/expired), sorting, pagination
+- Orders fulfillment workflow (status transitions, prescription approve/reject + reason)
+- Prescription review (approve/reject + reason)
+- Deliveries module (riders, assignment, delivery status tracking)
+- Reports & analytics overview
+- “AI-style” operational recommendations (restock/expiry/fulfillment tabs using heuristics)
 
-1. Copy the connection string again from Atlas (Cluster > Connect > Drivers) and paste it into `server/.env`.
-2. Ensure Atlas **Network Access** allows your IP (for dev you can temporarily allow `0.0.0.0/0`).
-3. Fix local DNS: set your system DNS to `1.1.1.1` (Cloudflare) or `8.8.8.8` (Google), or try a different network/VPN.
+### Admin console
+- **Role requests** approval workflow (doctor/pharmacy/admin upgrades + documents)
+- Users directory (search/filter by role; role updates)
+- Store order oversight (cancel with user-visible reason)
+- Analytics summary dashboard
+- Platform settings (branding + feature toggles)
 
-This repo starts the Express server even if MongoDB is down (in non-production mode) so you can still reach `/api/health`.
+---
 
-### Client proxy target
-The Vite dev server proxies `/api` and `/uploads` to the backend.
-By default it targets `http://localhost:5001`.
-To override, create `client/.env` from `client/.env.example` and set:
-`CLIENT_API_TARGET=http://localhost:5000` (or your chosen port).
+## Screenshots 
+![Home](docs/screenshots/home.png)
+![Dashboard](docs/screenshots/dashboard.png)
+![AI Chat](docs/screenshots/ai-chat.png)
+![Doctor Panel](docs/screenshots/doctor.png)
+![Pharmacy Panel](docs/screenshots/pharmacy.png)
+![Admin Panel](docs/screenshots/admin.png)
 
-## How auth works
-Frontend uses Firebase Auth. For API calls, the client attaches a Firebase ID token in:
-`Authorization: Bearer <token>`.
+---
 
-The server verifies the token using Firebase Admin SDK.
+## Tech Stack
+**Monorepo**
+- **Client:** React + Vite, TailwindCSS, React Router, Firebase (Auth), Socket.IO client, WebRTC
+- **Server:** Node.js (ESM) + Express, MongoDB (Mongoose), Firebase Admin (token verification), Socket.IO, Multer (uploads) + storage abstraction
+- **Data sources:**
+  - **MongoDB** for app domain data (appointments, messages, store orders, inventory, etc.)
+  - **Firestore** for role management + role requests (admin/doctor/pharmacy/user)
 
-## AI Chat integration
-`server/src/lib/aiChatProvider.js` contains a placeholder `generateAssistantReply()`.
-Replace that function to call your AI model when ready.
+---
+
+## Architecture (high level)
+
+```mermaid
+flowchart LR
+  U[User / Patient] -->|React + Firebase Auth| C[Client]
+  D[Doctor] -->|React + Firebase Auth| C
+  P[Pharmacy] -->|React + Firebase Auth| C
+  A[Admin] -->|React + Firebase Auth| C
+
+  C -->|REST /api + Bearer Firebase token| S[Express API]
+  C -->|Realtime events| IO[Socket.IO]
+  IO <--> S
+
+  S -->|Mongoose| M[(MongoDB)]
+  S -->|Firebase Admin| F[Verify Token]
+  S -->|Firestore| FS[(Firestore: users/roles/role-requests)]
+
+  S -->|AI Provider abstraction| AI[(LLM / AI API)]
