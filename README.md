@@ -17,7 +17,7 @@ A full-stack telemedicine platform that brings together **appointments**, **real
 
 ---
 
-## ✨ What you can do with ShasthoAI
+## What you can do with ShasthoAI
 
 ### Patient portal
 - **Firebase Auth onboarding**
